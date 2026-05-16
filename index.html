@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HCaTI 惠cat猫格测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #FFFBF5; color: #3D3D3D; min-height: 100vh;
+            display: flex; justify-content: center; align-items: center; padding: 16px;
+        }
+        .container {
+            max-width: 480px; width: 100%; background: #FFFFFF; border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06); padding: 32px 24px; min-height: 80vh;
+            display: flex; flex-direction: column;
+        }
+        .page { display: none; flex-direction: column; flex: 1; }
+        .page.active { display: flex; }
+        .logo { font-size: 40px; text-align: center; margin-bottom: 16px; }
+        .title { font-size: 26px; font-weight: bold; text-align: center; margin-bottom: 8px; color: #3D3D3D; }
+        .subtitle { font-size: 14px; text-align: center; color: #999; margin-bottom: 32px; line-height: 1.6; }
+        .info-box {
+            background: #F9F6F0; border-radius: 12px; padding: 16px; margin-bottom: 32px;
+            font-size: 14px; line-height: 1.8; color: #666;
+        }
+        .btn {
+            display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+            font-size: 17px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+            text-align: center; margin-bottom: 12px;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: #F89C4C; color: #fff; }
+        .btn-option {
+            background: #F0EDE8; color: #3D3D3D; padding: 18px 16px; font-size: 15px;
+            font-weight: 400; line-height: 1.6; text-align: left; border: 2px solid transparent;
+            margin-bottom: 12px;
+        }
+        .btn-option:active { background: #E8E0D5; border-color: #B8A9C4; }
+        .progress-bar { width: 100%; height: 4px; background: #E8E0D5; border-radius: 2px; margin-bottom: 24px; }
+        .progress-fill { height: 100%; background: #B8A9C4; border-radius: 2px; transition: width 0.3s; }
+        .question-num { font-size: 12px; color: #B8A9C4; margin-bottom: 8px; font-weight: 600; }
+        .question-text { font-size: 17px; line-height: 1.7; margin-bottom: 24px; font-weight: 500; }
+        .result-badge {
+            width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 16px;
+            display: flex; align-items: center; justify-content: center; font-size: 36px; color: #fff;
+        }
+        .result-type { font-size: 28px; font-weight: bold; text-align: center; margin-bottom: 4px; }
+        .result-faction {
+            font-size: 14px; text-align: center; margin-bottom: 12px; padding: 4px 16px;
+            border-radius: 20px; display: inline-block; align-self: center;
+        }
+        .result-tagline { font-size: 14px; text-align: center; color: #999; margin-bottom: 16px; line-height: 1.6; }
+        .result-letters { font-size: 20px; text-align: center; font-weight: bold; letter-spacing: 4px; margin-bottom: 24px; }
+        .detail-block {
+            background: #F9F6F0; border-radius: 12px; padding: 16px; margin-bottom: 12px; text-align: left;
+        }
+        .detail-block h4 { font-size: 14px; margin-bottom: 6px; color: #3D3D3D; }
+        .detail-block p { font-size: 13px; line-height: 1.7; color: #666; }
+        .footer-note { font-size: 11px; color: #ccc; text-align: center; margin-top: auto; padding-top: 24px; }
+        .flex-row { display: flex; gap: 8px; }
+        .flex-row .btn { flex: 1; }
+        .btn-outline { background: #fff; border: 1.5px solid #ddd; color: #666; }
+        .scroll-area { flex: 1; overflow-y: auto; margin: 0 -8px; padding: 0 8px; }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        var questions = [
+            { id: 1, text: "早八的铃声刚响，人类像丧尸一样涌向教学楼。你正趴在花坛边晒太阳，这时你：", optionA: "睁开眼睛看一眼，确认她们不会踩到你，把尾巴收一收，继续睡。早八是人类的劫难，不是我的。", optionB: "立刻起身，小跑到路边蹲守。有个同学每天这个时间都会来喂我，我早就摸清她的课表了，这种机会绝对不能错过。", dimA: "N", dimB: "H" },
+            { id: 2, text: "连着下了两天雨，你的专属纸箱彻底湿透了，变成了一摊烂纸浆。你：", optionA: "算了，今天不出门了。挤进一辆电动车的挡风被下面，把脑袋埋起来，将就一天是一天，只要还能呼吸就行。", optionB: "冒雨也要出发。图书馆东侧那个角落，每天中午都会有同学蹲在那里吃午饭，顺便放一碗猫粮。去晚了就被别的猫吃光了。", dimA: "N", dimB: "H" },
+            { id: 3, text: "刚吃饱，肚子圆滚滚的。面前飞过一只蝴蝶，你：", optionA: "看着它飞过去，瞳孔都懒得缩放。跑来跑去很累的，我已经是一只性格成熟的猫了，我才不在乎这小小蝴蝶，我要争分夺秒睡觉。", optionB: "管它好不好吃，先扑了再说！从花坛追到台阶，从台阶跳上垃圾桶，哪怕最后没抓到，这一趟跑下来也很快乐。", dimA: "N", dimB: "H" },
+            { id: 4, text: "一个陌生的两脚兽蹲下来，伸出一根手指对着你，嘴里发出嘬嘬嘬的声音。你的反应是：", optionA: "警惕地后退三步，耳朵向后压，瞳孔微微放大，心里默念：咱俩很熟吗就嘬嘬嘬？再往前走一步我就哈你了。", optionB: "管她认不认识，先过去蹭了再说。用脑袋猛顶她的手心，尾巴翘得老高，同时发出拖拉机般的呼噜声。万一她有吃的呢？没有也不亏，免费按摩。", dimA: "S", dimB: "W" },
+            { id: 5, text: "你正蹲在路边专心舔毛，远处走来一只没牵绳的萨摩耶，咧着嘴朝你的方向过来了。你：", optionA: "瞬间闪现到树上、车底下、或者最近的下水道口。不是怕，是给狗一个面子，同时也是给自己省点麻烦。", optionB: "弓起背，炸开尾巴，耳朵变成飞机耳，发出低沉的呜呜声。这个地盘是我的，管你什么品种，来了都得挨两巴掌再走。", dimA: "S", dimB: "W" },
+            { id: 6, text: "你路过一间教室，后门开着，里面坐满了学生，讲台上有人在说话。你：", optionA: "在门口探了个头，扫了一眼，默默走开。人太多了，唉，人类真可怜，我们小猫就很自由——这样想着，然后悠闲地走开了。", optionB: "一屁股走进去，跳上一张空椅子，再跳上桌子。什么课这么有意思，我也来听听。让我给大家讲两句。", dimA: "S", dimB: "W" },
+            { id: 7, text: "救助站的同学在路边放了一个笼子，笼子最深处有一碗香喷喷的猫罐头。你会：", optionA: "进去吃啊！那可是猫罐头！就算是陷阱，那也是猫罐头味的陷阱。先吃为敬，吃完再说。", optionB: "坐在笼子外面舔爪子，眯着眼睛观察。两脚兽，你这点把戏骗得了刚断奶的小猫，骗不了我这个在校园里混了好几年的老油条。你把罐头端出来，我就吃。", dimA: "F", dimB: "C" },
+            { id: 8, text: "你发现如果从角落里突然跳出来吓路过的同学，她们会发出非常好听的惊叫声——然后拍着胸口大笑，有的还会掏手机拍你。此后每次有同学路过，你：", optionA: "本来没想吓她，只是刚好蹲在拐角。她突然哎呦一声，你也吓了一跳。算了，蹭蹭她的腿表示误会一场。", optionB: "专门埋伏在灌木丛后面，等脚步声靠近，一个闪现飞出来。每日固定娱乐项目。看到她们又怕又笑的表情，是本喵最有成就感的时候。", dimA: "F", dimB: "C" },
+            { id: 9, text: "另一个猫群的首领——一只大胖橘——当着所有猫的面挑衅你，说你的地盘它承包了。你心里清楚它体重是你的两倍，正面打肯定打不过。你：", optionA: "管它多重，先冲上去打一架再说！气势不能输！哪怕毛被薅秃了，也要让全校的猫知道：这只猫不好惹。", optionB: "当场认怂，低头走开。但当天晚上，趁大胖橘在垃圾桶里翻吃的，精准地把它刚霸占的纸箱尿了个遍。正面打不过，我还不能恶心你吗？", dimA: "F", dimB: "C" },
+            { id: 10, text: "你半夜在学生宿舍楼下唱了一整晚情歌，还顺便用同学的自行车坐垫磨了磨爪子。第二天保卫处阿姨/大叔冲出来，拎着你的后脖颈教育了整整两分钟，还用手指弹了一下你的脑门。被放下来之后，你：", optionA: "跑出十米远，然后回头恶狠狠地瞪了她/他一眼。敢弹我脑门？你等着，今晚我还来。自行车坐垫也照磨不误。", optionB: "刚落地就忘了。转头看到她/他脚边有个小石子，又颠颠儿地跑过去扒拉着玩，顺便蹭了一下她/他的裤腿。刚才弹我脑门来着？算了不想了，今晚去别处唱吧。", dimA: "R", dimB: "L" },
+            { id: 11, text: "隔壁宿舍楼的小三花猫抢了你碗里最后一口猫粮，你追上去理论，结果它反手给了你一套组合拳，你脸上现在有三道抓痕。你：", optionA: "今晚不睡了，蹲在三花宿舍门口，等它半夜出来上厕所的时候，从背后给它一记飞扑。打架可以输，但面子不能丢，全校的猫都看着呢。", optionB: "疼！喵嗷！跑掉之后舔了半天脸，然后忘了。十分钟后肚子又饿了，看三花碗里还有剩的，又厚着脸皮凑过去蹭饭。脸皮厚，吃个够，挨顿打不算什么。", dimA: "R", dimB: "L" },
+            { id: 12, text: "你被一只大狗追了三条街，吓得躲进了车底，心跳快得像要从嗓子眼蹦出来。这时候你最喜欢的两脚兽蹲下来，伸手想把你从车底抱出来安抚你。你：", optionA: "缩在车底最深处，冲她/他哈气。别碰我！我现在很慌，谁碰我我就挠谁。让我自己待着，等我缓过来再说。", optionB: "一看到她/他的脸，立刻从车底爬出来，一头扎进她/他怀里，把脑袋埋在她/他胳膊底下，浑身还在发抖，但已经开始打呼噜了。你可算来了，吓死猫了。", dimA: "R", dimB: "L" }
+        ];
+
+        var catTypes = {
+            "N-S-F-L": { name: "省电教主猫", faction: "月光组", color: "#9B8EA8", emoji: "😴", tagline: "天塌下来也要先翻个身再跑。", alias: "活体抹布、冬眠大使、电动车挡风被守护神", letters: { N: "你的能量管理策略极其激进：能坐着绝不站着，能躺着绝不坐着，能不回消息绝不点开对话框。", S: "你不是社恐，你是社交低电量。出门两小时需要在家充电两天。你也能聊，就是累。", F: "你不是真傻，你只是懒得算计。算计多累啊，有那功夫不如再睡一觉。", L: "你渴望被爱，但懒得主动。你的理想关系是：对方热情地走向你99步，你在第100步的地方躺着等他。" }, core: "你是一个把低能耗生存刻进DNA的人。你不是不热爱生活，你只是热爱躺着热爱生活。你的精神状态常年处于正在缓冲状态。", social: "在人群中你会礼貌性微笑、点头、附和，但你的眼神已经死了。朋友眼中的你：约她出来比约牙医还难，但一旦出来她其实也挺开心的……然后回去又要失联三天。", love: "你喜欢那种活力四射但不吵的人。他们负责发光发热，你负责在旁边当一盆被照亮的绿萝。", pros: "情绪稳定得令人发指、不内耗不较劲随遇而安、最好的倾听者", cons: "容易错失机会因为懒得争取、被误解为冷漠或不上进、人际关系被动容易渐行渐远", job: "远程办公选手、图书管理员、夜间保安、不需要出镜的自媒体人", weekend: "窗帘拉死，外卖点好，手机静音，和猫一起在床上度过48小时静止状态", motto: "天塌下来，先翻个身再跑。", prototype: "你上辈子是那只躺在电动车挡风被下面、被早八人潮踩到尾巴都懒得睁眼的猫。" },
+            "N-S-F-R": { name: "反骨休眠猫", faction: "月光组", color: "#9B8EA8", emoji: "😤", tagline: "平时随便，惹急了地动山摇。", alias: "老实人炸弹、休眠火山、99%省电1%暴走", letters: { N: "你的默认状态是算了、随便、都可以、无所谓。不是没意见，是觉得不值当说。", S: "你的社交圈极窄，但不是被迫的。是你自己把门关上的，钥匙在你手里但你懒得开门。", F: "你不喜欢拐弯抹角，也不擅长。别人可能觉得你有点迟钝，其实你只是不想把精力花在猜心眼上。", R: "你有一个极其隐秘但极其坚固的底线。平时你怎么踩都行，但一旦踩过了，你会让所有人见识什么叫老实人发火连道歉的机会都不给你。" }, core: "你是那种在人群里存在感不强、但离开后大家会突然发现好像少了点什么的人。你的愤怒是一座休眠火山。平时安静得让人忘记它是火山，爆发时让人想起原来它是火山。", social: "温和、好说话、看起来永远不会生气。认识你两年，可能只见过你发过一次火——那一次所有人都记得。", love: "你在感情中被动但长情。你不会主动追谁，但如果有人走进你的世界并证明自己值得信任，你会用一种沉默而固执的方式一直爱下去。", pros: "情绪阈值极高不容易被激怒、给人安全感是可靠的树洞、不随波逐流有自己的节奏", cons: "愤怒累积太久会以破坏性方式爆发、不擅长表达需求容易被忽视、社交被动容易错失机会", job: "档案管理员、程序员、自由撰稿人、任何不需要社交应酬的技术岗", weekend: "一个人，手机静音，做点重复性手工活，享受无人打扰的平静", motto: "别把我逼急了，逼急了我连自己都怕。", prototype: "你上辈子是那只平时缩在角落被别的猫抢食也不吭声、但某天突然把欺负它的猫揍得满脸花的老实猫。" },
+            "N-S-C-R": { name: "扫地僧猫", faction: "月光组", color: "#9B8EA8", emoji: "🧘", tagline: "看透一切，懒得说破。", alias: "幕后黑手、千层饼、猫界诸葛亮", letters: { N: "你看起来永远在休息、在放空、在摸鱼。但你的大脑从不关机。", S: "你和人群保持着精确的安全距离，近到能观察清楚，远到不会被卷入。", C: "这是你最核心的特质。你不是小聪明，你是大智慧。你能把复杂的事情看得很透，但懒得拆穿。", R: "你不当场发作，但你会记下来。你报仇的方式不是正面冲突，而是隐晦而精准的降维打击。" }, core: "你是人群中最安静的那个，也是最能看透局面的那个。你不喜欢站在聚光灯下，但聚光灯下的人在做什么，你一清二楚。你有一个庞大的内心世界，不怎么向人展示，因为觉得说了他们也不懂。", social: "随和、好说话、没意见。实际上你心里已经把人分成了好几个等级。认识你三年的人可能还是不确定你在想什么，但每次遇到大事，你的建议都准得吓人。", love: "你是智性恋倾向最明显的类型。你很难被脸和身材打动，但会在对方说出某句有见地的话时突然心动。你对待感情极其谨慎，一旦决定投入，比谁都认真。", pros: "深度思考者见解独到、情绪稳定不随波逐流、有极强的判断力和预见性", cons: "容易活在自己的世界里、可能被误解为冷漠或傲慢、记仇且报仇方式隐晦精准", job: "战略顾问、数据分析师、作家、独立开发者、任何需要深度思考的工作", weekend: "一个人读书、看纪录片、整理思绪。偶尔和知己深聊", motto: "看破不说破，但心里记一笔。", prototype: "你上辈子是那只蹲在树上看着空空的诱捕笼发出嗤笑声的猫。" },
+            "N-S-C-L": { name: "佛系隐士猫", faction: "月光组", color: "#9B8EA8", emoji: "🍵", tagline: "已经在精神上退休了。", alias: "提前退休者、人间通透、公园长椅哲学家", letters: { N: "你不争不抢，不焦虑不内卷。你的节奏是0.5倍速，觉得刚刚好。", S: "你主动选择了安静。不是被迫孤独，是享受独处。", C: "你早就看透了那套社会评价体系的荒谬。为什么要把生命浪费在让别人羡慕上？你心里门儿清，只是懒得说出来。", L: "你不是没有爱，你是把爱给了生活本身。一本书、一杯茶、一只猫、一个下午的阳光，就够了。" }, core: "你把低欲望活成了一种高级感。你不是没有能力竞争，你是觉得没必要。你的内心世界丰富到不需要外界刺激。你不需要被人群包围，因为你自己就是一个完整的世界。", social: "你是那种存在感不强、但所有人都喜欢的人。你不争不抢、不制造矛盾、不传递焦虑。你就像一棵安静的树，让人想在你旁边坐一会儿。", love: "你是随缘型。不会主动寻找爱情，但如果来了也会欣然接受。你喜欢那种同样安静的、自足的人。你们在一起的状态是两条溪流汇合——平静、自然、互不打扰又彼此滋养。", pros: "内心平静不被焦虑裹挟、自给自足不依赖外界评价、最好的倾听者和陪伴者", cons: "可能过于消极错过人生可能性、被误解为不上进或没追求、有时需要被推一把才会行动", job: "图书管理员、茶艺师、花艺师、寺庙义工、任何节奏缓慢的工作", weekend: "早起泡茶，上午看书，下午晒太阳，晚上散步，十点睡觉", motto: "人生不是赛道，是公园长椅。", prototype: "你上辈子是那只永远躺在阳光最好的窗台上、对路过的飞鸟都懒得抬眼的猫。" },
+            "H-W-F-R": { name: "愣头愣脑猫", faction: "日光组", color: "#F89C4C", emoji: "🐕", tagline: "先冲再说，撞墙再转弯。", alias: "莽夫、社交恐怖分子、人类比格犬", letters: { H: "你的能量条永远是满的。闲下来对你来说不是休息，是折磨。", W: "你的社交风格是先热情再说。会不会尴尬不重要，你先冲了。", F: "你不是蠢，你是懒得算计。你觉得人生已经够累了，谈恋爱交朋友都要步步为营的话，活着还有什么意思？", R: "你遇到挫折的第一反应不是退缩，是迎上去。撞墙了再说，说不定墙先碎了呢？" }, core: "你有一种天然的感染力。你笑的时候全世界都想跟着笑。你的快乐不高级、不深刻，但非常真实。你会因为吃到好吃的东西开心一整天，然后这份开心会传染给周围所有人。", social: "你是聚会中第一个跳舞、第一个喝醉、第一个说我们是最好的朋友的人。有时候会尴尬，但更多时候是可爱。没有面具，你甚至不会人格化妆。", love: "你是纯爱战士。喜欢一个人根本藏不住，全身上下每个毛孔都在说我喜欢你。你会做很蠢但很真心的事。你喜欢那种稳重但不扫兴的人。", pros: "真诚是最大的必杀技、情绪感染力强是团队的小太阳、行动力强绝不拖延", cons: "容易被人利用因为太好骗、有时太热情会给人压力、缺乏规划常常手忙脚乱", job: "幼师、活动策划、导游、喜剧演员、任何需要感染他人的工作", weekend: "临时起意去另一个城市，不做攻略，走到哪算哪，迷路，然后遇到好人带你", motto: "冲就完了，剩下的交给命运。", prototype: "你上辈子是那只下雨天不躲雨、专门往拿伞的人怀里钻的愣头青猫。" },
+            "H-W-F-L": { name: "快乐永动机", faction: "日光组", color: "#F89C4C", emoji: "🎉", tagline: "追不到红点也要全力以赴。", alias: "多巴胺喷射机、气氛组组长、人间小太阳", letters: { H: "你的精力旺盛到让身边的人怀疑你偷偷充电。你不是不会累，你是累了也停不下来。", W: "你的社交开关永远是打开状态。你不需要预热，见人就能聊，见场子就能热。", F: "你的快乐不设前提。不需要理由、不需要条件、不需要等到某个目标达成。快乐对你来说不是奖励，是默认设置。", L: "你发自内心地觉得这个世界太好玩了，人太有趣了。你想把这份喜欢分享给每一个遇到的人。" }, core: "你是行走的多巴胺喷射机。走进一个房间，温度自动升高两度。你的快乐是传染性的——你笑的时候周围人也会跟着笑。你有孩子般的好奇心和成年人的行动力，这个组合很危险也很迷人。", social: "你是朋友圈的气氛组组长。任何聚会只要你在就不会冷场。你有一种天赋——让每个人都觉得自己被关注、被喜欢。这不是技巧，是你真的觉得每个人都很可爱。", love: "你是体验派加满。爱得快，也可能分得快，但每一段你都真心实意。你觉得不全力以赴才是对感情的浪费。", pros: "感染力强是团队的粘合剂、乐观积极抗挫折能力强、行动力强想到就做", cons: "有时太吵闹忽略他人边界、深度不够容易停留在表面、缺乏耐心难以坚持长期项目", job: "派对策划、导游、儿童节目主持人、DJ、任何需要带动气氛的工作", weekend: "从周五晚上就开始，周日下午才结束。中间塞满朋友、美食、音乐和意外", motto: "人生苦短，及时行乐。", prototype: "你上辈子是那只追着激光笔红点满屋跑、明明抓不到却每次都全力以赴的傻猫。" },
+            "H-W-C-R": { name: "校园恶霸猫", faction: "日光组", color: "#F89C4C", emoji: "😼", tagline: "不给火腿肠别想从这过。", alias: "车匪路霸、纪律委员、校园一霸", letters: { H: "你的目标感极强，只不过你的目标和世俗定义的成功不太一样。你想吃的必须吃到，想追的必须追到，想怼的必须当场怼回去。", W: "你的社交风格是破门而入式的。不打招呼，不讲客套，直接推进到核心议题。", C: "你的聪明是街头智慧。你能在三秒钟内判断出一个人的弱点和一件事的捷径。", R: "你不是不守规矩，你是觉得规矩得自己定。别人定的规矩，先打个问号再说。" }, core: "你身上有一种生猛的生命力，像野草，也像路边摊的烟火气。你不是不讲道理，你是先干再说，道理可以现编。你在社交中是带头掀桌子的人，有一种天然的号召力。", social: "你的朋友分两种：怕你的和崇拜你的。怕你的人多，崇拜你的人少。但那少数几个，会跟你一辈子。和你出门永远不会吃亏，但也永远不知道下一秒你会惹什么事。", love: "你是猎手型人格。喜欢谁直接出击，不搞暧昧不打迂回。你喜欢那种温柔但内核稳定的人——他们是你这只炸毛猫唯一愿意翻肚皮的对象。", pros: "行动力超强绝不内耗、天然的领导气质和保护欲、真实不装值得信赖", cons: "容易冲动事后后悔但嘴硬、边界感弱可能冒犯敏感的人、不太会看眼色容易得罪人", job: "销售总监、创业公司创始人、维权律师、调查记者、任何需要撕破脸的岗位", weekend: "拉朋友去新店排队、和插队的人吵架、吃完后在街头大笑", motto: "规矩是死的，我是活的。", prototype: "你上辈子是那只霸占图书馆C位、不给火腿肠就不让路、还敢追着萨摩耶打的校园恶霸猫。" },
+            "H-W-C-L": { name: "社牛战略家", faction: "日光组", color: "#F89C4C", emoji: "🤝", tagline: "用热情开路，用脑子收场。", alias: "社交艺术家、人间润滑油、精明社交家", letters: { H: "你从社交中汲取能量。人越多，你越精神。", W: "你的社交半径很广。从门卫大爷到学院院长，你都能聊上几句。", C: "这是你和愣头愣脑猫的关键区别。你的热情不是莽撞，是精心计算的。你知道什么时候该热情，什么时候该收手。", L: "你不是虚伪的社交家。你只是把善意包装成了策略，把真诚加上了分寸。" }, core: "你的大脑有两个模式：社交模式和计算模式。社交模式下你热情大方，让每个人觉得自己是你的好朋友。计算模式下你在心里评估每个人的价值。你不是虚伪，你是聪明到知道怎么让大家都舒服。", social: "你是人脉极广、但真心朋友很少的那种人。这不是缺陷，这是选择。你很清楚泛泛之交是用来办事的，知己是用来交心的。", love: "你在感情中是高段位玩家，但内心渴望低段位的真心。你需要的不是比你更会玩的人，而是一个让你不想再玩的人。", pros: "社交能力拉满人脉资源丰富、聪明务实办事效率高、有领导力能统筹复杂局面", cons: "偶尔分不清社交面具和真实自我、可能被误解为圆滑世故、过度依赖策略忽略直觉", job: "公关、商务拓展、项目经理、政客、任何需要搞定人的工作", weekend: "白天参加行业交流，晚上和真正的朋友在小酒馆说真话", motto: "对世界友善，把柔软留给对的人。", prototype: "你上辈子是那只和所有人都蹭蹭、但只让特定的人摸肚皮的校园交际花猫。" },
+            "N-W-F-L": { name: "纯爱战神猫", faction: "森林组", color: "#7EC8A4", emoji: "💚", tagline: "只要你蹲下我就跳上腿。", alias: "502胶水猫、黏人精、恋爱脑晚期治愈版", letters: { N: "你的能量来源不是独处，是爱。没有爱的时候你是省电模式，有了爱你是超级赛亚人。", W: "你在爱里是横冲直撞的。不是莽，是发自内心的热情压不住。", F: "你把真心写在脸上。有人说你傻，但你不在意，因为爱是你不设防的领域。", L: "这是你最核心的特质。你的存在意义通过爱人来实现。不是没有自我，是爱就是你的自我。" }, core: "你是为爱而生的人。你的生命能量取决于有没有一个可以爱的人。你把被需要视为最高级别的快乐。你喜欢照顾人、陪伴人、给人惊喜。你的温柔是一种天赋，也是一种选择。", social: "你是那种记得所有朋友生日、并准备手写卡片的人。你的好是落地的、具体的、行动层面的。对朋友太好了，好到让人有负担，但也是真的暖。", love: "你在感情中是典型的付出型。你的爱是具象的、行动的、落地的。你不太说我爱你，但你会做很多我爱你的事。你喜欢懂得感恩且愿意回应的人。", pros: "温暖治愈是人间的充电宝、共情能力极强、擅长维系长期关系", cons: "容易失去自我边界、容易被情感绑架、付出太多后会有怨气但不表达", job: "护士、教师、社工、心理咨询师、任何需要爱人能力的工作", weekend: "给喜欢的人做饭、陪朋友逛街、去救助站当义工", motto: "爱是唯一值得透支自己的事。", prototype: "你上辈子是那只只要人蹲下就跳上你腿、赶都赶不走的黏人精。" },
+            "N-W-F-R": { name: "艺术家人格猫", faction: "森林组", color: "#7EC8A4", emoji: "🎨", tagline: "半夜在操场追自己尾巴的疯子。", alias: "灵感游牧者、半夜诗人、追尾猫", letters: { N: "你不是懒，你是在等待灵感。你的休眠期是创作前的暗涌。", W: "你的情绪是山区的天气预报，说变就变。上一秒大笑，下一秒感伤。", F: "你用直觉而不是逻辑来感受世界。别人觉得你情绪化，你知道那是你的天赋。", R: "任何形式的束缚都会让你枯萎。规矩、deadline、别人的期待——都是创作力的死敌。" }, core: "你是一个被情绪和灵感支配的人。你的生活没有规律可循——可能三天不出门，也可能半夜两点突然想去看海然后立刻出发。你的创造力来源于极端的自由。", social: "你是让人又爱又恨的朋友。爱你的人被你的真诚和创造力吸引；恨你的人觉得你不靠谱、自我中心。但你不在乎，因为你忙着感受世界。", love: "你是感情中的体验派。你谈恋爱不是为了结果，是为了过程。你会把对方写进诗里、画进画里、录进歌里。分手了会痛苦，但你也会把痛苦变成作品。", pros: "创造力出众有独特审美和视角、真诚不伪装情感有感染力、生活充满惊喜和浪漫", cons: "极度不自律难以完成长期项目、情绪波动大可能伤害身边人、不切实际缺乏规划", job: "艺术家、音乐人、诗人、独立导演、任何需要灵感而非纪律的工作", weekend: "没有计划。可能在家躺一天，可能突然去另一个城市看展，可能在凌晨写出一首满意的歌", motto: "规矩是用来打破的，我是用来被爱的。", prototype: "你上辈子是那只半夜在空无一人的操场上追着自己尾巴转圈、然后突然停下凝视月亮的猫。" },
+            "N-W-C-L": { name: "前排吃瓜猫", faction: "森林组", color: "#7EC8A4", emoji: "🍿", tagline: "哪里有热闹哪里就有我。", alias: "乐子猫、人间观察家、弹幕发射机", letters: { N: "平时像一摊烂泥，节能模式拉满。你以为她在摸鱼，她确实在摸鱼。", W: "但只要周围有热闹、有八卦、有冲突、有故事，她立刻睁开眼睛竖起耳朵。", C: "她不只是看热闹，她是真的有洞察。她能一秒分析出谁在撒谎、谁在暗恋谁、谁马上要崩溃。", L: "她不是幸灾乐祸，她是真的对人类行为有学术级别的兴趣。她的吐槽都是金句。" }, core: "你是人间观察家，生活中的弹幕发射机。平时你是省电模式，但只要周围有人吵架、有人表白、有人闹掰、有人社死——你立刻切换到高能模式。你不是八卦，你是对人类行为有学术级别的兴趣。", social: "你是聚会时坐在角落、但存在感极强的人。你不怎么主动发起话题，但你接的每一句话都能把气氛推向高潮。平时不说话，一说话就是金句。", love: "你是观察者先行、行动后滞的类型。你会花很长时间确认对方是不是对的人，在这个过程中已经把对方研究了一遍。你喜欢那种真诚到有点笨拙的人。", pros: "洞察力惊人看人极准、幽默感一流是朋友的开心果、善于在复杂局面中找到乐趣", cons: "容易变成评论家而非参与者、有时会因为看得太透而失去热情、可能被误解为幸灾乐祸", job: "编剧、社会评论员、心理咨询师、弹幕文化研究者、任何需要观察人的工作", weekend: "找个人多的咖啡厅坐着，戴上耳机但不放音乐，偷听隔壁桌的狗血故事", motto: "世界是一个巨大的剧场，我买了前排票。", prototype: "你上辈子是那只蹲在宿舍楼下偷听失恋女生打电话的猫。" },
+            "H-S-F-R": { name: "傲娇地雷猫", faction: "山岩组", color: "#6B8A9E", emoji: "💣", tagline: "别过来……你怎么真走了？", alias: "易碎品、玻璃心外壳猫、爱情刺客", letters: { H: "你内心对亲密关系的渴望比谁都强烈。你只是不说。", S: "你的渴望和你的恐惧是成正比的。越想要，越怕搞砸。", F: "你表达感情的方式极其低效。明明想亲近，说出来的却是你走吧。", R: "你的刺不是武器，是防御。不是针对别人，是保护那个太容易受伤的自己。" }, core: "你是全世界最矛盾的人。心里有一座火山，表面是一层冰壳。想被拥抱，但当有人真的靠近，第一反应是后退，第二反应是——你为什么不追上来？你的内心戏极其丰富，但台词永远只有自己能听到。", social: "刚认识的时候觉得你好凶，熟了之后发现你是个嘤嘤怪。你的朋友不多，但每一个都是通过你长期暗中严苛考核才通关的。一旦认定，毫无保留。", love: "你是回避型依恋和焦虑型依恋的矛盾混合体。喜欢的人靠近你，你紧张；走远了，你崩溃。你发出的信号永远需要密码本才能解读。我没事就是我有事快来哄我。", pros: "一旦信任建立忠诚度极高、情感细腻能察觉别人情绪变化、有独特魅力让人想征服", cons: "内耗严重想太多做太少、容易把人推开然后再后悔、不擅长表达需求期待别人猜", job: "研究员、写作者、设计师等需要深度思考的工作", weekend: "和唯一的好朋友窝在家里，看烂片，吐槽，然后莫名其妙哭一场", motto: "如果你看懂了我的口是心非，那你就是我对的人。", prototype: "你上辈子是那只喂了三个月才让摸、摸完第二天又给人类一爪子的地雷猫。" },
+            "H-S-C-R": { name: "孤狼战术家", faction: "山岩组", color: "#6B8A9E", emoji: "🐺", tagline: "一个人也能打赢群架。", alias: "独行侠、单人军队、狼猫", letters: { H: "你有自己的野心和计划，只是不会到处说。", S: "你不是不会社交，是不信任社交。你试过信任别人，结果通常让你失望。", C: "你的独立不是被迫的，是精心设计的。你发展了一套完整的单人作战体系——能自己做饭、搬家、看病、消化所有情绪。", R: "你的信任门槛极高。不是没有温柔，只是把有限的温柔用在了极少数人身上。" }, core: "你是独行侠，但不是被迫的，是主动选择的。你对依赖别人这件事有着深深的不安全感。你宁愿一个人干三个人的活，也不愿分工合作——不是看不起别人，是不想把命脉交给别人。", social: "朋友圈半年不更新、但朋友出事第一个出现。你的好不是热闹的，是沉默的、落地的、解决问题的。礼貌但疏离，客气但不可亲近。", love: "你在感情中是极度慢热且防御性强的类型。会用各种方式测试对方，直到确认安全才慢慢打开。喜欢尊重你节奏、不强行加速的人。", pros: "极度独立生存能力拉满、对信任的人忠诚且可靠、情绪稳定不受外界干扰", cons: "过度防御可能错过真心、合作能力差不擅长团队工作、可能陷入孤独而不自知", job: "程序员、自由职业者、远程工作者、独立研究者、任何可以一个人完成的工作", weekend: "一个人爬山、一个人看电影、一个人吃火锅，并且觉得完全不奇怪", motto: "我不需要很多人懂我，一个就够了。", prototype: "你上辈子是那只从不混猫群、永远独来独往、但在某个特定人类面前会翻肚皮的孤傲猫。" },
+            "H-S-C-L": { name: "老油条猫", faction: "山岩组", color: "#6B8A9E", emoji: "😏", tagline: "骗感情可以，骗我进笼子不行。", alias: "保命流宗师、校园传说、清醒大师", letters: { H: "你想要的你会争取，但你只争取你确定能得到的。", S: "你和所有人保持着一个精确的距离：近到能社交，远到不会被伤害。", C: "你能一眼分辨哪些是机会、哪些是陷阱。推销话术说第二句你就挂电话，PUA刚冒苗头你就警觉。", L: "你不是没有感情，你是把感情投入到了确定安全的事物上——美食、风景、熟悉的朋友。" }, core: "你是朋友圈里那个永远不吃亏的人。不是斤斤计较，是有一种近乎本能的趋利避害能力。你看起来随和好说话，但你的底线像城墙一样坚固。你允许别人在城墙外开派对，但想翻进来？门都没有。", social: "你懂得保护自己，也懂得享受生活。不会为了面子委屈自己，也不会为了利益得罪别人。礼貌、得体、让人舒服。", love: "你在感情中是慢热且谨慎的。不会轻易动心，因为你的心很贵。你不喜欢惊喜和惊吓，你喜欢一切都在掌控之内的安心感。", pros: "自我保护能力极强、懂得享受生活自得其乐、不内耗不纠结决策果断", cons: "可能因为太谨慎而错过真心、有时显得过于圆滑缺乏冲动之美、可能被误解为不够投入", job: "风控、法务、资深HR、自由职业者、任何需要把关的工作", weekend: "去熟悉的店吃熟悉的东西，走熟悉的路线散步，见熟悉的朋友聊有的没的", motto: "善良要有锋芒，天真要有底线。", prototype: "你上辈子是那只精准识别拿猫包的人和拿罐头的人的老油条猫。" }
+        };
+
+        var currentQuestion = 0;
+        var answers = [];
+        var currentPage = "welcome";
+
+        function render() {
+            if (currentPage === "welcome") {
+                document.getElementById("app").innerHTML = '<div class="page active"><div class="logo">🐾</div><div class="title">HCaTI 惠cat猫格测试</div><div class="subtitle">Hui Cat Type Indicator<br>以猫为镜，照见人类精神状态</div><div class="info-box">🐱 12 道猫咪视角的情境题<br>⏱ 预计 3 分钟完成<br>🎯 找到你的本命猫格</div><button class="btn btn-primary" onclick="startTest()">开始测试</button><div class="footer-note">惠cat × HZU 流浪猫救助</div></div>';
+            } else if (currentPage === "question") {
+                var q = questions[currentQuestion];
+                var p = (currentQuestion / 12) * 100;
+                document.getElementById("app").innerHTML = '<div class="page active"><div class="progress-bar"><div class="progress-fill" style="width:' + p + '%"></div></div><div class="question-num">第 ' + q.id + ' 题 / 12</div><div class="question-text">' + q.text + '</div><button class="btn btn-option" onclick="selectAnswer(\'A\')">' + q.optionA + '</button><button class="btn btn-option" onclick="selectAnswer(\'B\')">' + q.optionB + '</button></div>';
+            } else if (currentPage === "result") {
+                var tk = calculateType();
+                var c = catTypes[tk] || catTypes["N-S-F-L"];
+                document.getElementById("app").innerHTML = '<div class="page active"><div class="result-badge" style="background:' + c.color + '">' + c.emoji + '</div><div class="result-type">' + c.name + '</div><div class="result-faction" style="background:' + c.color + '20;color:' + c.color + '">' + c.faction + '</div><div class="result-tagline">' + c.tagline + '</div><div class="result-letters">' + tk + '</div><button class="btn btn-primary" onclick="showDetail()">查看完整解析</button><button class="btn btn-outline" onclick="shareResult()">分享结果</button><button class="btn btn-outline" onclick="restart()">重新测试</button><div class="footer-note">惠cat × HZU 流浪猫救助</div></div>';
+            } else if (currentPage === "detail") {
+                var tk2 = calculateType();
+                var c2 = catTypes[tk2] || catTypes["N-S-F-L"];
+                var lk = tk2.split("-");
+                var fn = { N: "Nap 休眠省电", H: "Hungry 饥饿驱动", S: "Shy 社恐回避", W: "Wild 社牛贴贴", F: "Fool 天真直觉", C: "Clever 精于算计", R: "Resist 反骨抵抗", L: "Love 顺毛投降" };
+                var lh = "";
+                for (var i = 0; i < lk.length; i++) {
+                    lh += '<div class="detail-block"><h4>' + lk[i] + ' · ' + (fn[lk[i]] || lk[i]) + '</h4><p>' + c2.letters[lk[i]] + '</p></div>';
+                }
+                document.getElementById("app").innerHTML = '<div class="page active"><div class="scroll-area"><div style="text-align:center;margin-bottom:20px"><div class="result-badge" style="background:' + c2.color + ';width:60px;height:60px;font-size:28px">' + c2.emoji + '</div><div class="result-type" style="font-size:22px">' + c2.name + '</div><div class="result-faction" style="background:' + c2.color + '20;color:' + c2.color + '">' + c2.faction + '</div><div class="result-letters" style="font-size:16px">' + tk2 + '</div><div style="font-size:13px;color:#999">别名：' + c2.alias + '</div></div><div class="detail-section"><h3>🧬 四个字母解读</h3>' + lh + '</div><div class="detail-block"><h4>🧠 核心特质</h4><p>' + c2.core + '</p></div><div class="detail-block"><h4>👥 社交画像</h4><p>' + c2.social + '</p></div><div class="detail-block"><h4>💔 情感画像</h4><p>' + c2.love + '</p></div><div class="detail-block"><h4>🌱 优势</h4><p>' + c2.pros + '</p></div><div class="detail-block"><h4>⚠️ 盲区</h4><p>' + c2.cons + '</p></div><div class="detail-block"><h4>🎯 理想职业</h4><p>' + c2.job + '</p></div><div class="detail-block"><h4>☀️ 理想周末</h4><p>' + c2.weekend + '</p></div><div class="detail-block"><h4>💬 人生格言</h4><p>' + c2.motto + '</p></div><div class="detail-block"><h4>🐱 你的猫格原型</h4><p>' + c2.prototype + '</p></div></div><div class="flex-row" style="margin-top:16px"><button class="btn btn-outline" onclick="backToResult()">返回结果</button><button class="btn btn-outline" onclick="shareResult()">分享</button></div><button class="btn btn-outline" onclick="restart()">重新测试</button><div class="footer-note">惠cat × HZU 流浪猫救助</div></div>';
+            }
+        }
+
+        function startTest() { currentQuestion = 0; answers = []; currentPage = "question"; render(); }
+        
+        function selectAnswer(ch) {
+            answers.push(ch);
+            if (currentQuestion < 11) { currentQuestion++; render(); } else { currentPage = "result"; render(); }
+        }
+
+        function calculateType() {
+            var d = { N: 0, H: 0, S: 0, W: 0, F: 0, C: 0, R: 0, L: 0 };
+            for (var i = 0; i < 12; i++) {
+                var l = answers[i] === "A" ? questions[i].dimA : questions[i].dimB;
+                d[l]++;
+            }
+            var t = [];
+            t.push(d["N"] >= d["H"] ? "N" : "H");
+            t.push(d["S"] >= d["W"] ? "S" : "W");
+            t.push(d["F"] >= d["C"] ? "F" : "C");
+            t.push(d["R"] >= d["L"] ? "R" : "L");
+            return t.join("-");
+        }
+
+        function showDetail() { currentPage = "detail"; render(); }
+        function backToResult() { currentPage = "result"; render(); }
+
+        function shareResult() {
+            var tk = calculateType();
+            var c = catTypes[tk] || catTypes["N-S-F-L"];
+            var t = "我在 HCaTI 惠cat猫格测试里测出了【" + c.name + " " + tk + "】\n\n" + c.tagline + "\n\n你也来测测你是哪种校园猫";
+            if (navigator.share) {
+                navigator.share({ title: "HCaTI 惠cat猫格测试", text: t, url: window.location.href }).catch(function(){ alert(t); });
+            } else {
+                alert(t);
+            }
+        }
+
+        function restart() { answers = []; currentQuestion = 0; currentPage = "welcome"; render(); }
+
+        render();
+    </script>
+</body>
+</html>
